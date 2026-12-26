@@ -33,11 +33,17 @@ def get_landmarks(result):
     "right_inner": face[133],
     "right_upper": face[159],
     "right_lower": face[145],
+
     "left_iris": face[473],
     "left_inner":face[362],
     "left_outer": face[263],
     "left_upper": face[386],
-    "left_lower" :face[374]
+    "left_lower" :face[374],
+
+    "nose": face[1],
+    "chin": face[152],
+    "mouth_right": face[61],
+    "mout_left": face[291]
     }
 
 def draw_pts(frame, landmark):
@@ -74,7 +80,6 @@ def get_eye_position(landmark):
     right_inner = landmark["right_inner"]
     right_upper = landmark["right_upper"]
     right_lower = landmark["right_lower"]
-
     left_iris = landmark["left_iris"]
     left_inner = landmark["left_inner"]
     left_outer = landmark["left_outer"]
@@ -95,49 +100,79 @@ def get_eye_position(landmark):
 
     return [right_posx, left_posx, right_posy, left_posy]
 
+def eyes_open(frame,landmark):
+    if landmark is None:
+        return False 
 
+    h,w,c = frame.shape
 
+    right_outer = landmark["right_outer"]
+    right_inner = landmark["right_inner"]
+    right_upper = landmark["right_upper"]
+    right_lower = landmark["right_lower"]
+    left_inner = landmark["left_inner"]
+    left_outer = landmark["left_outer"]
+    left_upper = landmark["left_upper"]
+    left_lower = landmark["left_lower"]
 
-cam = cv.VideoCapture(0)
+    try:
+        # eye aspect ratio
+        ear_right = (abs(right_lower.y - right_upper.y) * h) / (abs(right_inner.x - right_outer.x) * w)
+        ear_left = (abs(left_lower.y - left_upper.y) * h) / (abs(left_inner.x - left_outer.x) * w)
+    except ZeroDivisionError:
+        return False
 
-if not cam.isOpened():
-    sys.exit("Cannot open cam")
-
-while True:
-
-
-    ret, frame = cam.read()
-
-    if not ret:
-        print("frame capture unsuccessful")
-        break
-
-    frame = cv.flip(frame, 1) # for display
-
-    rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB) # for mediapipe detection
-
-    mp_image= mp.Image( 
-        image_format=mp.ImageFormat.SRGB,
-        data = rgb_frame
-    )
-
-    timestamp_ms = int(time.monotonic() * 1000)
-
-    result = detector.detect_for_video(mp_image, timestamp_ms)
-
-    landmark = get_landmarks(result)
-
-    draw_pts(frame, landmark)
-    features = get_eye_position(result)
-
-    if features: print(features)
-
-    cv.imshow("Webcam",frame)
-
-    if cv.waitKey(1) == ord('q'):
-        break
+    return ear_right> 0.2 and ear_left > 0.2
 
 
     
-cam.release()
-cv.destroyAllWindows()
+
+def main():
+
+    cam = cv.VideoCapture(0)
+
+    if not cam.isOpened():
+        sys.exit("Cannot open cam")
+
+    while True:
+
+        ret, frame = cam.read()
+
+        if not ret:
+            print("frame capture unsuccessful")
+            break
+
+        frame = cv.flip(frame, 1) # for display
+        rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB) # for mediapipe detection
+
+        mp_image= mp.Image( 
+            image_format=mp.ImageFormat.SRGB,
+            data = rgb_frame
+        )
+
+        timestamp_ms = int(time.monotonic() * 1000)
+
+        result = detector.detect_for_video(mp_image, timestamp_ms)
+
+        landmark = get_landmarks(result)
+
+        draw_pts(frame, landmark)
+
+        if eyes_open(frame, landmark): # only calculate when eyes are open
+            features = get_eye_position(landmark) # eye positions
+            if features:
+                print(features)
+        else:
+            print("Eyes closed or invalid landmarks")
+
+
+        cv.imshow("Webcam",frame)
+        if cv.waitKey(1) == ord('q'):
+            break
+
+ 
+    cam.release()
+    cv.destroyAllWindows()
+
+
+main()
