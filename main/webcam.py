@@ -1,5 +1,6 @@
 import cv2 as cv
 import mediapipe as mp
+import numpy as np
 import time
 import sys
 
@@ -40,11 +41,69 @@ def get_landmarks(result):
     "left_upper": face[386],
     "left_lower" :face[374],
 
-    "nose": face[1],
+    "nose": face[1],  # to account for head tilts 
     "chin": face[152],
     "mouth_right": face[61],
-    "mout_left": face[291]
+    "mouth_left": face[291]
     }
+
+
+dist_coeffs = np.zeros((4,1)) 
+
+pts_3d = np.array([
+    (0., 0., 0.),          # Nose
+    (0., 330., 65.),       # Chin
+    (-225., -170., 135.),  # Right eye
+    (225., -170., 135.),   # Left eye
+    (-150., 150., 125.),   # Right mouth
+    (150., 150., 125.)     # Left mouth
+], dtype=np.float64)
+
+def get_camera_matrix(frame):
+    h, w = frame.shape[:2]
+
+    focal_length = w
+    center = (w / 2, h / 2)
+
+    return np.array([
+        [focal_length, 0, center[0]],
+        [0, focal_length, center[1]],
+        [0, 0, 1]
+    ], dtype=np.float64)
+
+
+def get_head_pose(frame, landmark, camera_matrix):
+    if landmark is None:
+        return None
+
+    h, w, c = frame.shape
+
+    names = ["nose", "chin", "right_outer", "left_outer", "mouth_right", "mouth_left"]
+
+    pts_2d = np.array([
+        [landmark[name].x * w, landmark[name].y * h]
+        for name in names
+    ], dtype=np.float64)
+
+    success, rotation, translation = cv.solvePnP(pts_3d, pts_2d, camera_matrix, dist_coeffs)
+
+
+    return rotation if success else None
+
+
+def get_euler_angles(rotation):
+    matrix, _ = cv.Rodrigues(rotation)
+
+    angles = cv.RQDecomp3x3(matrix)[0]
+
+    pitch, yaw, roll = angles
+
+    if abs(pitch) > 45 or abs(yaw) > 45 or abs(roll) > 45:
+        return None
+
+    return yaw, pitch, roll
+
+
 
 def draw_pts(frame, landmark):
     if landmark is None:
@@ -71,6 +130,7 @@ def draw_pts(frame, landmark):
 
 
 def get_eye_position(landmark):
+
 
     if landmark is None:
         return None
@@ -125,9 +185,28 @@ def eyes_open(frame,landmark):
     return ear_right> 0.2 and ear_left > 0.2
 
 
-    
+def get_features(frame, landmark, camera_matrix):
+    if not eyes_open(frame,landmark):
+        return None
+
+    eye_features = get_eye_position(landmark)
+
+    if eye_features:
+        head_pose = get_head_pose(frame,landmark,camera_matrix)
+        angles = get_euler_angles(head_pose)
+
+        if angles is None: 
+            return None
+
+        return eye_features + list(angles)
+        
+    else:
+        return None
+
 
 def main():
+
+    camera_matrix = None
 
     cam = cv.VideoCapture(0)
 
@@ -142,7 +221,8 @@ def main():
             print("frame capture unsuccessful")
             break
 
-        frame = cv.flip(frame, 1) # for display
+        if camera_matrix is None: camera_matrix = get_camera_matrix(frame)
+
         rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB) # for mediapipe detection
 
         mp_image= mp.Image( 
@@ -158,14 +238,15 @@ def main():
 
         draw_pts(frame, landmark)
 
-        if eyes_open(frame, landmark): # only calculate when eyes are open
-            features = get_eye_position(landmark) # eye positions
-            if features:
-                print(features)
+        features = get_features(frame, landmark, camera_matrix)
+
+        if features is not None:
+            print(features)
         else:
-            print("Eyes closed or invalid landmarks")
+            print("Invalid features")
 
-
+        # display 
+        frame = cv.flip(frame, 1) 
         cv.imshow("Webcam",frame)
         if cv.waitKey(1) == ord('q'):
             break
