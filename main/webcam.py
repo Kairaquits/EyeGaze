@@ -20,55 +20,68 @@ options = FaceLandmarkerOptions(
 detector = FaceLandmarker.create_from_options(options)
 
 
-def draw_iris_pt(frame,result): 
-
+def get_landmarks(result):
     if not result.face_landmarks:
-        return "No face found."
+        print("No face found.")
+        return None
 
     face = result.face_landmarks[0]
-    iris = [face[468], face[473]]
-    h, w, c = frame.shape 
-
-    for i in iris:
-        x_coord = int(i.x * w)
-        y_coord = int(i.y * h)
-        cv.circle(frame, (x_coord, y_coord), 4, (255, 0, 0), -1)
-
-def draw_eye_corner(frame,result): #merge to prev function later
-    if not result.face_landmarks:
-        return "No face found."
-        return
-
-    face = result.face_landmarks[0]
-    corner = [face[33], face[133], face[263],face[362]]
-    h, w, c = frame.shape 
-
-    for i in corner:
-        x_coord = int(i.x * w)
-        y_coord = int(i.y * h)
-        cv.circle(frame, (x_coord, y_coord), 1, (0, 0, 255), -1)
-
-def get_eye_position(result):
-
-    if not result.face_landmarks:
-        return "No face found."
-
-    face = result.face_landmarks[0]
-
-    right_iris = face[468]
-    right_outer = face[33]
-    right_inner = face[133]
-    right_upper = face[159]
-    right_lower = face[145]
     
-    left_iris = face[473]
-    left_inner = face[362]
-    left_outer = face[263]
-    left_upper = face[386]
-    left_lower = face[374]
+    return {
+    "right_iris": face[468],
+    "right_outer": face[33],
+    "right_inner": face[133],
+    "right_upper": face[159],
+    "right_lower": face[145],
+    "left_iris": face[473],
+    "left_inner":face[362],
+    "left_outer": face[263],
+    "left_upper": face[386],
+    "left_lower" :face[374]
+    }
+
+def draw_pts(frame, landmark):
+    if landmark is None:
+        return None
+
+    h, w, c = frame.shape
+
+    for name, i in landmark.items():
+        if "iris" in name:
+            radius = 4
+            colour = (255, 0, 0)
+
+        elif "inner" in name or "outer" in name:
+            radius = 1
+            colour = (0, 0, 255)
+
+        else:
+            continue
+
+        x_coord = int(i.x * w)
+        y_coord = int(i.y * h)
+
+        cv.circle(frame, (x_coord, y_coord), radius, colour, -1)
 
 
-    try: 
+def get_eye_position(landmark):
+
+    if landmark is None:
+        return None
+
+    right_iris = landmark["right_iris"]
+    right_outer = landmark["right_outer"]
+    right_inner = landmark["right_inner"]
+    right_upper = landmark["right_upper"]
+    right_lower = landmark["right_lower"]
+
+    left_iris = landmark["left_iris"]
+    left_inner = landmark["left_inner"]
+    left_outer = landmark["left_outer"]
+    left_upper = landmark["left_upper"]
+    left_lower = landmark["left_lower"]
+
+    try:
         # Horizontal iris positions
         right_posx = (right_iris.x - right_outer.x) / (right_inner.x - right_outer.x)
         left_posx = (left_iris.x - left_inner.x) / (left_outer.x - left_inner.x)
@@ -81,7 +94,6 @@ def get_eye_position(result):
         return None
 
     return [right_posx, left_posx, right_posy, left_posy]
-
 
 
 
@@ -113,14 +125,14 @@ while True:
 
     result = detector.detect_for_video(mp_image, timestamp_ms)
 
-    draw_iris_pt(frame, result)
-    draw_eye_corner(frame, result)
+    landmark = get_landmarks(result)
 
-    print(get_eye_position(result))
+    draw_pts(frame, landmark)
+    features = get_eye_position(result)
+
+    if features: print(features)
 
     cv.imshow("Webcam",frame)
-
- 
 
     if cv.waitKey(1) == ord('q'):
         break
