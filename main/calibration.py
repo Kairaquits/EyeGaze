@@ -1,4 +1,11 @@
 import tkinter as tk
+import cv2 as cv
+import sys
+import time 
+import mediapipe as mp
+from landmarks import initialize_detector, get_landmarks
+from features import get_camera_matrix, get_features
+
 
 window = tk.Tk()
 window.attributes('-fullscreen', True)
@@ -15,6 +22,8 @@ y_pos = [height * 0.1, height * 0.5, height * 0.9]
 
 pairs = [(x, y) for y in y_pos for x in x_pos]
 
+current = 0
+
 
 def show_dot(i):
     x,y = pairs[i]
@@ -25,10 +34,39 @@ def show_dot(i):
     return dot
 
 
-current = 0
+def collect_sample(): # modularize with main later
+    global camera_matrix
+
+    ret, frame = cam.read()
+
+    if not ret:
+        print("Frame capture unsuccessful")
+        return
+
+    if camera_matrix is None:
+        camera_matrix = get_camera_matrix(frame)
+
+    rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
+
+    mp_image = mp.Image(
+        image_format=mp.ImageFormat.SRGB,
+        data=rgb_frame
+    )
+
+    timestamp_ms = int(time.monotonic() * 1000)
+
+    result = detector.detect_for_video(mp_image, timestamp_ms)
+
+    landmark = get_landmarks(result)
+
+    features = get_features(frame, landmark, camera_matrix)
+
+    print(features)
+
 
 def clicked(event):
     canvas.tag_unbind(dot, "<Button-1>")
+    collect_sample()
     window.after(2000, next_dot)
 
 
@@ -42,8 +80,10 @@ def next_dot():
         dot = show_dot(current)
         canvas.tag_bind(dot, "<Button-1>", clicked)
     else:
-        window.after(100, window.destroy)
+        window.after(50, window.destroy)
+    
 
+     
 
 canvas.create_text(
     width / 2, 50,
@@ -55,4 +95,17 @@ canvas.create_text(
 dot = show_dot(current)
 canvas.tag_bind(dot, "<Button-1>", clicked)
 
+camera_matrix = None
+detector = initialize_detector()
+X = []
+y=[]
+sample_count = 0
+
+
+cam = cv.VideoCapture(0)
+
+if not cam.isOpened():
+    sys.exit("Cannot open cam")
+
 window.mainloop()
+cam.release()
