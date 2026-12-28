@@ -1,11 +1,11 @@
 import tkinter as tk
+from tkinter import messagebox
 import cv2 as cv
 import sys
 import time 
 import mediapipe as mp
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
-
 
 window = tk.Tk()
 window.attributes('-fullscreen', True)
@@ -35,12 +35,19 @@ def show_dot(i):
 
 
 def collect_sample(): # modularize with main later
-    global camera_matrix
+    global camera_matrix, sample_count
+    elapsed_time = time.monotonic() - start_time
+
+    if elapsed_time>= 15:
+        messagebox.showerror( "Calibration Failed", "Unable to collect 30 valid samples within 15 seconds.", parent=window)
+        window.destroy()
+        return
 
     ret, frame = cam.read()
 
     if not ret:
         print("Frame capture unsuccessful")
+        window.after(20, collect_sample)
         return
 
     if camera_matrix is None:
@@ -61,13 +68,26 @@ def collect_sample(): # modularize with main later
 
     features = get_features(frame, landmark, camera_matrix)
 
-    print(features)
+    if features:
+        X.append(features) # user webcam measurements
+        y.append(pairs[current]) # where the user is meant to look (dot coords)
+        sample_count +=1
+
+    if sample_count == 30:
+        sample_count = 0 
+        next_dot()
+    else:
+        window.after(20, collect_sample)
+
 
 
 def clicked(event):
+    global start_time
+
+    start_time = time.monotonic()
     canvas.tag_unbind(dot, "<Button-1>")
-    collect_sample()
-    window.after(2000, next_dot)
+    window.after(300, collect_sample)
+
 
 
 def next_dot():
@@ -82,8 +102,6 @@ def next_dot():
     else:
         window.after(50, window.destroy)
     
-
-     
 
 canvas.create_text(
     width / 2, 50,
@@ -100,6 +118,7 @@ detector = initialize_detector()
 X = []
 y=[]
 sample_count = 0
+start_time = None
 
 
 cam = cv.VideoCapture(0)
@@ -109,3 +128,10 @@ if not cam.isOpened():
 
 window.mainloop()
 cam.release()
+
+
+
+print("Total samples:", len(X))
+print("Total labels:", len(y))
+print("First sample:", X[0] if X else None)
+print("First label:", y[0] if y else None)
