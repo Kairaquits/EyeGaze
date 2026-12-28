@@ -6,6 +6,7 @@ import time
 import mediapipe as mp
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
+from model import train_model
 
 window = tk.Tk()
 window.attributes('-fullscreen', True)
@@ -130,8 +131,13 @@ window.mainloop()
 cam.release()
 
 
+if len(X) == 270 and len(y) == 270:
+    model = train_model(X, y)
+    print("Model trained ")
 
-print("Total samples:", len(X))
-print("Total labels:", len(y))
-print("First sample:", X[0] if X else None)
-print("First label:", y[0] if y else None)
+    prediction = model.predict([X[0]])
+
+    print("Predicted:", prediction[0])
+    print("Actual:", y[0])
+else:
+    print("Calibration incomplete.")
