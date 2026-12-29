@@ -7,6 +7,11 @@ import mediapipe as mp
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 from model import train_model
+from tracking import evaluate_model
+
+import numpy as np
+from sklearn.metrics import mean_absolute_error, r2_score
+from model import train_model
 
 window = tk.Tk()
 window.attributes('-fullscreen', True)
@@ -128,16 +133,16 @@ if not cam.isOpened():
     sys.exit("Cannot open cam")
 
 window.mainloop()
-cam.release()
 
+cam.release()
+detector.close()
 
 if len(X) == 270 and len(y) == 270:
     model = train_model(X, y)
-    print("Model trained ")
 
-    prediction = model.predict([X[0]])
+    print("Calibration complete")
+    print("Starting evaluation")
 
-    print("Predicted:", prediction[0])
-    print("Actual:", y[0])
+    evaluation_result = evaluate_model(model)
 else:
-    print("Calibration incomplete.")
+    print("Calibration incomplete")
