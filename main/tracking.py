@@ -99,7 +99,7 @@ def evaluate_model(model):
 
             sample_count += 1
 
-        if sample_count == 30:
+        if sample_count == 60:
             show_prediction()
         else:
             window.after(20, collect_sample)
@@ -153,7 +153,7 @@ def evaluate_model(model):
     cam.release()
     detector.close()
 
-    if len(all_predictions) == len(pairs) * 30:
+    if len(all_predictions) == len(pairs) * 60:
         print("ev complete")
         return np.array(all_predictions), np.array(actual_pos)
 
