@@ -79,7 +79,7 @@ def collect_sample(): # modularize with main later
         y.append(pairs[current]) # where the user is meant to look (dot coords)
         sample_count +=1
 
-    if sample_count == 30:
+    if sample_count == 60:
         sample_count = 0 
         next_dot()
     else:
@@ -137,7 +137,7 @@ window.mainloop()
 cam.release()
 detector.close()
 
-if len(X) == 270 and len(y) == 270:
+if len(X) == 540 and len(y) == 540:
     model = train_model(X, y)
 
     print("Calibration complete")
