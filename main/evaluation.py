@@ -7,6 +7,7 @@ import time
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 
+# to evaluate gaze tracking with known points
 
 def evaluate_model(model):
 

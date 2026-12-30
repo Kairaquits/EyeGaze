@@ -6,6 +6,7 @@ import time
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 
+# to evaluate tracking with live user gaze (unknown pts)
 
 def track_gaze(model):
     predictions =[]

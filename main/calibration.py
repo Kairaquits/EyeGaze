@@ -8,7 +8,8 @@ from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 from model import train_model
 from evaluation import evaluate_model
-from live_tracking import track_gaze
+from live_evaluation import track_gaze
+from tracking import bg_track
 
 
 import numpy as np
@@ -145,6 +146,9 @@ if len(X) == 540 and len(y) == 540:
     print("Calibration complete")
     print("Starting evaluation")
 
-    track_gaze(model)
+    gaze_data = bg_track(model)
+
+    print(gaze_data)
+
 else:
     print("Calibration incomplete")
