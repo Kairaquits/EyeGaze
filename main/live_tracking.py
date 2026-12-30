@@ -1,12 +1,15 @@
 import tkinter as tk
 import cv2 as cv
 import mediapipe as mp
+import numpy as np
 import time
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 
 
 def track_gaze(model):
+    predictions =[]
+
     window = tk.Tk()
     window.attributes("-fullscreen", True)
 
@@ -67,12 +70,20 @@ def track_gaze(model):
             features = get_features(frame, landmark, camera_matrix)
 
             if features is not None:
-                 x,y = model.predict([features])[0]
-                 move_dot(x,y)
+                x,y = model.predict([features])[0]
+                predictions.append([x,y])
+
+                if len(predictions)== 10:
+                     predictions.pop(0)
+
+                x_avg, y_avg = np.mean(predictions, axis=0)
+                move_dot(x_avg,y_avg)
+            
             window.after(10, collect_sample)
 
     window.after(5, collect_sample)
     window.mainloop()
+
     cam.release()
     detector.close()
     
