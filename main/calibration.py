@@ -7,7 +7,9 @@ import mediapipe as mp
 from landmarks import initialize_detector, get_landmarks
 from features import get_camera_matrix, get_features
 from model import train_model
-from tracking import evaluate_model
+from evaluation import evaluate_model
+from live_tracking import track_gaze
+
 
 import numpy as np
 from sklearn.metrics import mean_absolute_error, r2_score
@@ -143,6 +145,6 @@ if len(X) == 540 and len(y) == 540:
     print("Calibration complete")
     print("Starting evaluation")
 
-    evaluation_result = evaluate_model(model)
+    track_gaze(model)
 else:
     print("Calibration incomplete")

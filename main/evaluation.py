@@ -56,9 +56,7 @@ def evaluate_model(model):
         x, y = pairs[i]
         r = 40
 
-        return canvas.create_oval(
-            x-r, y-r, x+r, y+r, fill="red"
-        )
+        return canvas.create_oval(x-r, y-r, x+r, y+r, fill="red")
 
     def collect_sample():
         nonlocal camera_matrix, sample_count
@@ -111,9 +109,7 @@ def evaluate_model(model):
 
         r = 20
 
-        predicted_dot = canvas.create_oval(
-            x-r, y-r, x+r, y+r, fill="green"
-        )
+        predicted_dot = canvas.create_oval( x-r, y-r, x+r, y+r, fill="green")
 
         print("Actual:", pairs[current])
         print("Predicted:", (x, y))
@@ -146,7 +142,7 @@ def evaluate_model(model):
    #EVAL
     dot = show_dot(current)
 
-    window.after(2000, start_collection)
+    window.after(1500, start_collection)
 
     window.mainloop()
 
