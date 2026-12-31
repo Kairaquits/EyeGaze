@@ -1,52 +1,32 @@
-
-import cv2 as cv
-import mediapipe as mp
 import numpy as np
 import time
-from landmarks import initialize_detector, get_landmarks
-from features import get_camera_matrix, get_features
+from landmarks import initialize_detector
+from camera import initialize_camera, process_frame
 
 
 def bg_track(model):
 
     predictions = []
     gaze_data = []
+    camera_matrix = None
 
     detector = initialize_detector()
-    camera_matrix = None
-    cam = cv.VideoCapture(0)
+    cam = initialize_camera()
 
-    if not cam.isOpened():
-        cam.release()
+    if cam is None:
         detector.close()
-        return
+        return None
 
     start_time = time.monotonic()
     elapsed_time = 0
 
     while elapsed_time < 10:
-
-        ret, frame = cam.read()
+        
+        frame, landmark, features, camera_matrix = process_frame(cam, detector, camera_matrix)
         elapsed_time = time.monotonic() - start_time
-
-        if not ret:
-            continue
-
-        if camera_matrix is None:
-            camera_matrix = get_camera_matrix(frame)
-
-        rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
-
-        mp_image = mp.Image(
-            image_format=mp.ImageFormat.SRGB,
-            data=rgb_frame
-        )
-
-        timestamp_ms = int(time.monotonic() * 1000)
-        result = detector.detect_for_video(mp_image, timestamp_ms)
-
-        landmark = get_landmarks(result)
-        features = get_features(frame, landmark, camera_matrix)
+        
+        if frame is None:
+            continue 
 
         if features is not None:
             x,y = model.predict([features])[0]
