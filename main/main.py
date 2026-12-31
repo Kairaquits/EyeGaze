@@ -1,40 +1,30 @@
-import cv2 as cv
-import sys
-
-from landmarks import initialize_detector, get_landmarks
-from features import get_camera_matrix, get_features
-from visuals import draw_pts
-from camera import initialize_camera, process_frame
+from calibration import calibrate
+from model import train_model
+from tracking import bg_track
 
 
 def main():
 
-    camera_matrix = None
-    detector = initialize_detector()
+    result = calibrate()
 
-    cam = initialize_camera()
+    if result is None:
+        return
 
-    if cam is None:
-        sys.exit("cant open cam")
+    X, y, width, height = result
 
+    model = train_model(X, y)
 
-    while True:
+    print("Starting background tracking")
 
-        frame, landmark, features, camera_matrix = process_frame(cam, detector, camera_matrix)
-        
-        if frame is None:
-            continue 
+    gaze_data = bg_track(model)
 
-        draw_pts(frame, landmark)
+    if gaze_data is None:
+        return
 
-        frame = cv.flip(frame, 1) 
-        cv.imshow("Webcam",frame)
-        if cv.waitKey(1) == ord('q'):
-            break
-
- 
-    cam.release()
-    cv.destroyAllWindows()
+    print("Tracking done")
+    print("Samples collected:", len(gaze_data))
+    print(gaze_data)
 
 
-main()
+if __name__ == "__main__":
+    main()

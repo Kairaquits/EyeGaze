@@ -108,7 +108,7 @@ def calibrate():
         current += 1
 
         if current < len(pairs):
-            dot = show_dot(current)
+            dot = show_dot(canvas, pairs, current)
             canvas.tag_bind(dot, "<Button-1>", clicked)
         else:
             window.after(50, window.destroy)
