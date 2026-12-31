@@ -1,6 +1,7 @@
 from calibration import calibrate
 from model import train_model
 from tracking import bg_track
+from visuals import generate_heatmap
 
 
 def main():
@@ -21,9 +22,11 @@ def main():
     if gaze_data is None:
         return
 
-    print("Tracking done")
     print("Samples collected:", len(gaze_data))
-    print(gaze_data)
+    generate_heatmap(gaze_data, width, height)
+
+   #print("Tracking done")
+   #print(gaze_data)
 
 
 if __name__ == "__main__":
