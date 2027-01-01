@@ -2,8 +2,8 @@ import tkinter as tk
 from tkinter import messagebox
 import time
 
-from landmarks import initialize_detector
-from camera import initialize_camera, process_frame
+from main.landmarks import initialize_detector
+from main.camera import initialize_camera, process_frame
 
 
 # add instruction text as popup later
@@ -25,8 +25,8 @@ def initialize_window():
 
 def generate_positions(width, height):
 
-    x_pos = [width * 0.1, width * 0.5, width * 0.9]
-    y_pos = [height * 0.1, height * 0.5, height * 0.9]
+    x_pos = [width * 0.05, width * 0.5, width * 0.95]
+    y_pos = [height * 0.05, height * 0.5, height * 0.95]
 
     pairs = [(x, y) for y in y_pos for x in x_pos]
 
@@ -35,7 +35,7 @@ def generate_positions(width, height):
 
 def show_dot(canvas, pairs, i):
     x,y = pairs[i]
-    r = 40
+    r = 30
     
     dot = canvas.create_oval( x-r, y-r, x+r, y+r, fill="red")
 

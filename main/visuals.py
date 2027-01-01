@@ -48,10 +48,13 @@ def generate_heatmap(gaze_data,width,height):
 
     H_smooth = gaussian_filter(H, 1.0)
 
+    if H_smooth.max() == 0:
+        print("No gaze predictions within screen boundaries.")
+        return
+    
     alpha = H_smooth/H_smooth.max()
     alpha[alpha < 0.25] = 0
     visibility = alpha.T *0.6
-
     plt.imshow(H_smooth.T, cmap="jet", extent=[0, width, height, 0], interpolation="bilinear", alpha = visibility, aspect = "auto")
 
     plt.axis("off")

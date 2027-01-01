@@ -2,8 +2,8 @@ import cv2 as cv
 import mediapipe as mp
 import time
 
-from landmarks import get_landmarks
-from features import get_camera_matrix, get_features
+from main.landmarks import get_landmarks
+from main.features import get_camera_matrix, get_features
 
 
 

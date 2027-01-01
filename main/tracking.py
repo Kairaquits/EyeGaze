@@ -1,8 +1,7 @@
 import numpy as np
 import time
-from landmarks import initialize_detector
-from camera import initialize_camera, process_frame
-
+from main.landmarks import initialize_detector
+from main.camera import initialize_camera, process_frame
 
 def bg_track(model):
 

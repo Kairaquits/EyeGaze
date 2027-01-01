@@ -1,11 +1,11 @@
 import ctypes
 ctypes.windll.shcore.SetProcessDpiAwareness(2)
 
-from calibration import calibrate
-from model import train_model
-from tracking import bg_track
-from visuals import generate_heatmap
-
+from main.calibration import calibrate
+from main.model import train_model
+from main.tracking import bg_track
+from main.visuals import generate_heatmap
+from evaluation.live_evaluation import track_gaze
 
 def main():
 
@@ -20,7 +20,8 @@ def main():
 
     print("Starting background tracking")
 
-    gaze_data = bg_track(model)
+    #gaze_data = bg_track(model)
+    gaze_data = track_gaze(model)
 
     if gaze_data is None:
         return

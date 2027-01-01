@@ -1,6 +1,6 @@
 import mediapipe as mp
 
-model_path = "../models/face_landmarker.task"
+model_path = "models/face_landmarker.task"
 
 def initialize_detector():
     BaseOptions = mp.tasks.BaseOptions

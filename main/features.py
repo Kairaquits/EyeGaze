@@ -139,7 +139,8 @@ def get_features(frame, landmark, camera_matrix):
         if angles is None: 
             return None
 
-        return eye_features + list(angles)
+        print(eye_features)
+        return eye_features #+ list(angles)
         
     else:
         return None
