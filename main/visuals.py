@@ -48,7 +48,11 @@ def generate_heatmap(gaze_data,width,height):
 
     H_smooth = gaussian_filter(H, 1.0)
 
-    plt.imshow(H_smooth.T, cmap="jet", extent=[0, width, height, 0], interpolation="bilinear", alpha = 0.5, aspect = "auto")
+    alpha = H_smooth/H_smooth.max()
+    alpha[alpha < 0.25] = 0
+    visibility = alpha.T *0.6
+
+    plt.imshow(H_smooth.T, cmap="jet", extent=[0, width, height, 0], interpolation="bilinear", alpha = visibility, aspect = "auto")
 
     plt.axis("off")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)

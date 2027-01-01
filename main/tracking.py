@@ -20,7 +20,7 @@ def bg_track(model):
     start_time = time.monotonic()
     elapsed_time = 0
 
-    while elapsed_time < 10:
+    while elapsed_time < 15:
         
         frame, landmark, features, camera_matrix = process_frame(cam, detector, camera_matrix)
         elapsed_time = time.monotonic() - start_time
