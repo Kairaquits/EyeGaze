@@ -1,7 +1,11 @@
 import cv2 as cv
 import numpy as np
+import matplotlib
+matplotlib.use("TkAgg")
+from PIL import ImageGrab
 import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter
+
 
 
 def draw_pts(frame, landmark):
@@ -37,16 +41,23 @@ def generate_heatmap(gaze_data,width,height):
     x = gaze_array[:,1]
     y = gaze_array[:,2]
 
+    img = ImageGrab.grab()
+    plt.imshow(img, extent=[0, width, height, 0], aspect = "auto")
+
     H, xedges, yedges = np.histogram2d(x,y, bins = (32,18), range=[[0, width], [0, height]])
 
     H_smooth = gaussian_filter(H, 1.0)
 
-    plt.imshow(H_smooth.T, cmap="jet", extent=[0, width, height, 0], interpolation="bilinear", alpha = 0.5)
-
-    plt.get_current_fig_manager().full_screen_toggle()
+    plt.imshow(H_smooth.T, cmap="jet", extent=[0, width, height, 0], interpolation="bilinear", alpha = 0.5, aspect = "auto")
 
     plt.axis("off")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
+
+    manager = plt.get_current_fig_manager()
+    manager.toolbar.pack_forget()
+
+    manager.window.attributes("-fullscreen", True)
+    manager.window.bind("<Escape>", lambda event: plt.close())
 
     plt.show()
 

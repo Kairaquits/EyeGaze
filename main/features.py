@@ -121,7 +121,8 @@ def eyes_open(frame,landmark):
     except ZeroDivisionError:
         return False
 
-    return ear_right> 0.2 and ear_left > 0.2
+    print(f"Right: {ear_right:.3f}, Left: {ear_left:.3f}")
+    return ear_right> 0.15 and ear_left > 0.15
 
 
 

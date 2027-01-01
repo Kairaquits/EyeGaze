@@ -1,3 +1,6 @@
+import ctypes
+ctypes.windll.shcore.SetProcessDpiAwareness(2)
+
 from calibration import calibrate
 from model import train_model
 from tracking import bg_track
