@@ -14,7 +14,10 @@ def initialize_camera():
     if not cam.isOpened():
         cam.release()
         return None
-    
+
+    cam.set(cv.CAP_PROP_FRAME_WIDTH, 1280)
+    cam.set(cv.CAP_PROP_FRAME_HEIGHT, 720)
+
     return cam
 
 

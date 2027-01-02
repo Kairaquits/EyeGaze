@@ -1,11 +1,9 @@
-import tkinter as tk
 import random
-import cv2 as cv
-import mediapipe as mp
 import numpy as np
 import time
-from landmarks import initialize_detector, get_landmarks
-from features import get_camera_matrix, get_features
+from main.landmarks import initialize_detector
+from main.camera import initialize_camera, process_frame
+from main.calibration import initialize_window, show_dot
 
 # to evaluate gaze tracking with known points
 
@@ -22,42 +20,28 @@ def evaluate_model(model):
     start_time = None
     predicted_dot = None
 
-
-    window = tk.Tk()
-    window.attributes("-fullscreen", True)
-
-    canvas = tk.Canvas(window, bg="black", highlightthickness=0, bd=0)
-    canvas.pack(fill="both", expand=True)
-
-    width = window.winfo_screenwidth()
-    height = window.winfo_screenheight()
-
-    window.bind("<Escape>", lambda event: window.destroy())
+    window, canvas, width, height = initialize_window()
 
     # RAND TEST
     pairs = [
-        (random.uniform(width * 0.1, width * 0.9),
-            random.uniform(height * 0.1, height * 0.9))
-        for i in range(5)
+        (width / 2, height * 0.1),
+        (width / 2, height * 0.9)
+
+        #(random.uniform(width * 0.1, width * 0.9),
+        # random.uniform(height * 0.1, height * 0.9))
+        #for i in range(5)
     ]
 
     detector = initialize_detector()
     camera_matrix = None
 
-    cam = cv.VideoCapture(0)
+    cam = initialize_camera()
 
-    if not cam.isOpened():
+    if cam is None:
         window.destroy()
-        cam.release()
         detector.close()
         print("Cannot open camera")
         return
-
-    def show_dot(i):
-        x, y = pairs[i]
-        r = 40
-
-        return canvas.create_oval(x-r, y-r, x+r, y+r, fill="red")
 
     def collect_sample():
         nonlocal camera_matrix, sample_count
@@ -67,27 +51,9 @@ def evaluate_model(model):
             window.destroy()
             return
 
-        ret, frame = cam.read()
-
-        if not ret:
-            window.after(20, collect_sample)
-            return
-
-        if camera_matrix is None:
-            camera_matrix = get_camera_matrix(frame)
-
-        rgb_frame = cv.cvtColor(frame, cv.COLOR_BGR2RGB)
-
-        mp_image = mp.Image(
-            image_format=mp.ImageFormat.SRGB,
-            data=rgb_frame
+        frame, landmark, features, camera_matrix = process_frame(
+            cam, detector, camera_matrix
         )
-
-        timestamp_ms = int(time.monotonic() * 1000)
-        result = detector.detect_for_video(mp_image, timestamp_ms)
-
-        landmark = get_landmarks(result)
-        features = get_features(frame, landmark, camera_matrix)
 
         if features is not None:
             prediction = model.predict([features])[0]
@@ -110,10 +76,16 @@ def evaluate_model(model):
 
         r = 20
 
-        predicted_dot = canvas.create_oval( x-r, y-r, x+r, y+r, fill="green")
+        predicted_dot = canvas.create_oval(
+            x-r, y-r, x+r, y+r, fill="green"
+        )
 
-        print("Actual:", pairs[current])
-        print("Predicted:", (x, y))
+        dist = ((x - pairs[current][0])**2 + (y - pairs[current][1])**2)**(1/2)
+        accuracy = max(0,100* (1- (dist/(height/2))))
+        #print("Actual:", pairs[current])
+        #print("Predicted:", (x, y))
+        print("Accuracy", accuracy )
+        
 
         window.after(2000, next_dot)
 
@@ -129,7 +101,7 @@ def evaluate_model(model):
         current += 1
 
         if current < len(pairs):
-            dot = show_dot(current)
+            dot = show_dot(canvas, pairs, current)
             window.after(2000, start_collection)
         else:
             window.destroy()
@@ -140,8 +112,8 @@ def evaluate_model(model):
         start_time = time.monotonic()
         collect_sample()
 
-   #EVAL
-    dot = show_dot(current)
+    #EVAL
+    dot = show_dot(canvas, pairs, current)
 
     window.after(1500, start_collection)
 

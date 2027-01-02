@@ -29,6 +29,7 @@ def bg_track(model):
 
         if features is not None:
             x,y = model.predict([features])[0]
+            print(f"Predicted X: {x:.0f}, Y: {y:.0f}")
             predictions.append([x,y])
 
             if len(predictions) > 10:

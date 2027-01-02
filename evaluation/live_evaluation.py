@@ -44,6 +44,9 @@ def track_gaze(model):
                 predictions.pop(0)
 
             x_avg, y_avg = np.mean(predictions, axis=0)
+            x_avg = np.clip(x_avg, 0, w - 1)
+            y_avg = np.clip(y_avg, 0, h - 1)
+
             move_dot(x_avg, y_avg)
 
         window.after(10, collect_sample)
