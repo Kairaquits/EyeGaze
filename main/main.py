@@ -18,18 +18,18 @@ def main():
     X, y, width, height = result
 
     model = train_model(X, y)
+    evaluate_model(model)
 
     print("Starting background tracking")
 
-    #gaze_data = bg_track(model)
+    gaze_data = bg_track(model)
     #gaze_data = track_gaze(model)
-    gaze_data = evaluate_model(model)
 
     if gaze_data is None:
         return
 
-    #print("Samples collected:", len(gaze_data))
-    #generate_heatmap(gaze_data, width, height)
+    print("Samples collected:", len(gaze_data))
+    generate_heatmap(gaze_data, width, height)
 
    #print("Tracking done")
    #print(gaze_data)

@@ -5,7 +5,7 @@ from main.landmarks import initialize_detector
 from main.camera import initialize_camera, process_frame
 from main.calibration import initialize_window, show_dot
 
-# to evaluate gaze tracking with known points
+# to evaluate gaze tracking with known points (validation)
 
 def evaluate_model(model):
 
@@ -16,17 +16,18 @@ def evaluate_model(model):
     current_prediction = []
     all_predictions = []
     actual_pos = []
+    accuracy_scores =[]
 
     start_time = None
     predicted_dot = None
 
     window, canvas, width, height = initialize_window()
 
-    # RAND TEST
     pairs = [
         (width / 2, height * 0.1),
+        (width/2, height/2),
         (width / 2, height * 0.9)
-
+        
         #(random.uniform(width * 0.1, width * 0.9),
         # random.uniform(height * 0.1, height * 0.9))
         #for i in range(5)
@@ -82,11 +83,11 @@ def evaluate_model(model):
 
         dist = ((x - pairs[current][0])**2 + (y - pairs[current][1])**2)**(1/2)
         accuracy = max(0,100* (1- (dist/(height/2))))
+        accuracy_scores.append(accuracy)
+
         #print("Actual:", pairs[current])
         #print("Predicted:", (x, y))
-        print("Accuracy", accuracy )
         
-
         window.after(2000, next_dot)
 
     def next_dot():
@@ -124,6 +125,7 @@ def evaluate_model(model):
 
     if len(all_predictions) == len(pairs) * 60:
         print("ev complete")
+        print(f"validation accuracy: {np.mean(accuracy_scores):.2f}%")
         return np.array(all_predictions), np.array(actual_pos)
 
     print("ev incomplete")

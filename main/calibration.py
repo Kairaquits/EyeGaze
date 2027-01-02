@@ -32,6 +32,7 @@ def generate_positions(width, height):
 
     return pairs
 
+    
 
 def show_dot(canvas, pairs, i):
     x,y = pairs[i]
@@ -90,8 +91,6 @@ def calibrate():
             window.after(20, collect_sample)
 
     
-
-
     def clicked(event):
         nonlocal start_time
 
@@ -112,6 +111,7 @@ def calibrate():
             canvas.tag_bind(dot, "<Button-1>", clicked)
         else:
             window.after(50, window.destroy)
+
         
     dot = show_dot(canvas, pairs, current)
     canvas.tag_bind(dot, "<Button-1>", clicked)
